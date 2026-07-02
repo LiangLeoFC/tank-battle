@@ -326,7 +326,7 @@ class Tank {
         this.dir = dir;
         this.type = type; // 'player' | 'enemy'
         this.color = color;
-        this.speed = type === 'player' ? 2.5 : 1.5;
+        this.speed = type === 'player' ? 1.8 : 1.2;
         this.size = TILE_SIZE - 4;
         this.halfSize = this.size / 2;
         this.alive = true;
@@ -549,7 +549,7 @@ class Bullet {
         this.y = y;
         this.dir = dir;
         this.owner = owner;
-        this.speed = owner === 'player' ? 6 : 5;
+        this.speed = owner === 'player' ? 4 : 3.5;
         this.alive = true;
         this.size = 3;
     }

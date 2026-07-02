@@ -326,12 +326,12 @@ class Tank {
         this.dir = dir;
         this.type = type; // 'player' | 'enemy'
         this.color = color;
-        this.speed = type === 'player' ? 1.8 : 1.2;
+        this.speed = type === 'player' ? 1.5 : 0.8;
         this.size = TILE_SIZE - 4;
         this.halfSize = this.size / 2;
         this.alive = true;
         this.shootCooldown = 0;
-        this.shootDelay = type === 'player' ? 15 : 60;
+        this.shootDelay = type === 'player' ? 15 : 100;
         this.aiTimer = 0;
         this.aiDirChange = type === 'enemy' ? Math.floor(Math.random() * 60 + 40) : 0;
         this.isMoving = false;
@@ -360,8 +360,8 @@ class Tank {
         if (this.aiTimer >= this.aiDirChange) {
             this.aiTimer = 0;
             this.aiDirChange = Math.floor(Math.random() * 80 + 30);
-            // 40% chance to change direction
-            if (Math.random() < 0.4) {
+            // 25% chance to change direction (less random jitter)
+            if (Math.random() < 0.25) {
                 const dirs = [UP, RIGHT, DOWN, LEFT];
                 // Bias toward player direction sometimes
                 if (Math.random() < 0.5 && tanks[0]?.alive) {
@@ -382,7 +382,7 @@ class Tank {
         this.isMoving = true;
 
         // Shoot randomly
-        if (this.shootCooldown <= 0 && Math.random() < 0.025) {
+        if (this.shootCooldown <= 0 && Math.random() < 0.012) {
             this.shoot();
         }
     }
@@ -549,7 +549,7 @@ class Bullet {
         this.y = y;
         this.dir = dir;
         this.owner = owner;
-        this.speed = owner === 'player' ? 4 : 3.5;
+        this.speed = owner === 'player' ? 3 : 2.5;
         this.alive = true;
         this.size = 3;
     }
@@ -775,7 +775,7 @@ function spawnSmallExplosion(x, y) {
 function initGame() {
     score = 0;
     lives = 3;
-    enemiesRemaining = 20;
+    enemiesRemaining = 12;
     level = 1;
     gameRunning = true;
     gamePaused = false;
@@ -787,8 +787,8 @@ function initGame() {
     explosions = [];
     powerUps = [];
     spawnTimer = 0;
-    spawnInterval = 120;
-    maxActiveEnemies = 4;
+    spawnInterval = 180;
+    maxActiveEnemies = 2;
     baseAlive = true;
 
     generateMap();
@@ -854,9 +854,9 @@ function restartGame() {
 
 function nextLevel() {
     level++;
-    enemiesRemaining = 20 + (level - 1) * 2;
-    maxActiveEnemies = Math.min(4 + level - 1, 6);
-    spawnInterval = Math.max(60, 120 - (level - 1) * 10);
+    enemiesRemaining = 12 + (level - 1) * 2;
+    maxActiveEnemies = Math.min(2 + Math.floor((level - 1) / 2), 4);
+    spawnInterval = Math.max(100, 180 - (level - 1) * 15);
     tanks = tanks.filter(t => t.type !== 'enemy' || !t.alive);
     bullets = [];
     explosions = [];

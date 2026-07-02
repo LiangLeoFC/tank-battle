@@ -241,16 +241,14 @@ function generateMap() {
 
     // Base (eagle) in the middle-bottom
     const baseX = Math.floor(COLS / 2);
-    const baseY = ROWS - 2;
+    const baseY = ROWS - 3;
     map[baseY][baseX] = BASE;
-    map[baseY+1][baseX] = BASE;
     map[baseY][baseX+1] = BASE;
-    map[baseY+1][baseX+1] = BASE;
     // Brick walls around base
-    for (let dy = -1; dy <= 2; dy++) {
+    for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 2; dx++) {
             if (baseY + dy >= 0 && baseY + dy < ROWS && baseX + dx >= 0 && baseX + dx < COLS) {
-                if (map[baseY+dy][baseX+dx] === EMPTY && !(dy >= 0 && dy <= 1 && dx >= 0 && dx <= 1)) {
+                if (map[baseY+dy][baseX+dx] === EMPTY && !(dy === 0 && dx >= 0 && dx <= 1)) {
                     map[baseY+dy][baseX+dx] = BRICK;
                 }
             }
@@ -492,7 +490,7 @@ class Tank {
 
     respawn() {
         this.x = Math.floor(COLS / 2) * TILE_SIZE + TILE_SIZE / 2;
-        this.y = (ROWS - 2) * TILE_SIZE;
+        this.y = (ROWS - 5) * TILE_SIZE + TILE_SIZE / 2;
         this.dir = UP;
         this.isMoving = false;
     }
@@ -795,10 +793,23 @@ function initGame() {
 
     generateMap();
 
+    // Clear player spawn area
+    const playerSpawnCol = Math.floor(COLS / 2);
+    const playerSpawnRow = ROWS - 5;
+    for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+            const cx = playerSpawnCol + dx;
+            const cy = playerSpawnRow + dy;
+            if (cy > 0 && cy < ROWS - 1 && cx > 0 && cx < COLS - 1 && map[cy][cx] !== BASE) {
+                map[cy][cx] = EMPTY;
+            }
+        }
+    }
+
     // Player tank
     const player = new Tank(
-        Math.floor(COLS / 2) * TILE_SIZE + TILE_SIZE / 2,
-        (ROWS - 2) * TILE_SIZE,
+        playerSpawnCol * TILE_SIZE + TILE_SIZE / 2,
+        playerSpawnRow * TILE_SIZE + TILE_SIZE / 2,
         UP, 'player', '#5a5'
     );
     tanks.push(player);
@@ -862,7 +873,7 @@ function nextLevel() {
     // Reset player position
     if (tanks[0]) {
         tanks[0].x = Math.floor(COLS / 2) * TILE_SIZE + TILE_SIZE / 2;
-        tanks[0].y = (ROWS - 2) * TILE_SIZE;
+        tanks[0].y = (ROWS - 5) * TILE_SIZE + TILE_SIZE / 2;
         tanks[0].dir = UP;
         tanks[0].alive = true;
     }
@@ -1021,13 +1032,13 @@ function drawMap() {
     // Draw base destroyed indicator
     if (!baseAlive) {
         const baseX = Math.floor(COLS / 2) * TILE_SIZE;
-        const baseY = (ROWS - 2) * TILE_SIZE;
+        const baseY = (ROWS - 3) * TILE_SIZE;
         ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillRect(baseX, baseY, TILE_SIZE * 2, TILE_SIZE * 2);
+        ctx.fillRect(baseX, baseY, TILE_SIZE, TILE_SIZE * 2);
         ctx.fillStyle = '#f44';
         ctx.font = '20px Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('💀', baseX + TILE_SIZE, baseY + TILE_SIZE);
+        ctx.fillText('💀', baseX + TILE_SIZE / 2, baseY + TILE_SIZE);
     }
 }
 
